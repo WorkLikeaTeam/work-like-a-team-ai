@@ -22,7 +22,8 @@ if (count > 100) {
         Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
       },
       body: JSON.stringify({
-        model: "gpt-4.1-mini",
+        model: "gpt-6-luna",
+        reasoning: { effort: "none" },
         input: `
 You are a practical leadership coach for real managers.
 
@@ -106,8 +107,17 @@ await kv.lpush(
   })
 );
 
+    type Part = { type: string; text?: string };
+    const output: { type: string; content?: Part[] }[] = data.output ?? [];
+    const text = output
+      .filter(item => item.type === "message")
+      .flatMap(item => item.content ?? [])
+      .filter(part => part.type === "output_text")
+      .map(part => part.text)
+      .join("");
+
     return Response.json({
-      result: data.output?.[0]?.content?.[0]?.text || "No response generated.",
+      result: text || "No response generated.",
     });
   } catch (error) {
     console.error("Generate error:", error);
